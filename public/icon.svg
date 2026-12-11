@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Hoje">
+  <rect width="512" height="512" rx="112" fill="#176b4d"/>
+  <path d="M140 110h58v122h116V110h58v292h-58V290H198v112h-58Z" fill="#fff"/>
+  <circle cx="386" cy="386" r="34" fill="#e9b44c"/>
+</svg>

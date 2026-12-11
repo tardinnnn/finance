@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#176b4d" />
+  <meta name="description" content="Central de pendências do dia a dia para casa, grupos e pequenos negócios." />
+  <title>Hoje — Pendências do dia a dia</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <section id="authView" class="auth-shell">
+    <div class="auth-card">
+      <div class="brand-mark" aria-hidden="true">H</div>
+      <p class="eyebrow">Casa, família e pequeno negócio</p>
+      <h1>Hoje</h1>
+      <p class="auth-copy">Nenhuma pendência sem dono, prazo, próximo passo e histórico.</p>
+      <form id="authForm" class="form-stack">
+        <label id="authNameWrap">
+          Seu nome
+          <input id="authName" name="name" autocomplete="name" placeholder="Ex.: Maria Silva" />
+        </label>
+        <label>
+          E-mail
+          <input id="authEmail" name="email" type="email" required autocomplete="email" placeholder="voce@exemplo.com" />
+        </label>
+        <label>
+          Senha
+          <input id="authPassword" name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Mínimo de 6 caracteres" />
+        </label>
+        <p id="authError" class="error-text" role="alert"></p>
+        <button id="authSubmit" class="primary-btn" type="submit">Criar conta</button>
+      </form>
+      <div class="auth-actions">
+        <button id="authModeBtn" class="ghost-btn" type="button">Já tenho conta</button>
+        <button id="demoBtn" class="secondary-btn" type="button">Usar demonstração</button>
+      </div>
+      <p class="fine-print">MVP local: os dados ficam neste servidor. Não conecte credenciais bancárias.</p>
+    </div>
+  </section>
+
+  <div id="appView" class="app-shell" hidden>
+    <aside class="sidebar">
+      <div class="side-brand">
+        <div class="brand-mark small" aria-hidden="true">H</div>
+        <div>
+          <strong>Hoje</strong>
+          <span>pendências do dia a dia</span>
+        </div>
+      </div>
+      <label class="side-label">
+        Espaço atual
+        <select id="workspaceSelect" aria-label="Espaço atual"></select>
+      </label>
+      <nav class="side-nav" aria-label="Principal">
+        <button class="nav-btn active" data-view="hoje" type="button">Hoje</button>
+        <button class="nav-btn" data-view="dinheiro" type="button">Finanças</button>
+        <button class="nav-btn" data-view="casa" type="button">Casa</button>
+        <button class="nav-btn" data-view="negocio" type="button">Negócio</button>
+        <button class="nav-btn" data-view="vida" type="button">Vida</button>
+        <button class="nav-btn" data-view="compartilhados" type="button">Compartilhados</button>
+        <button class="nav-btn" data-view="documentos" type="button">Documentos</button>
+        <button class="nav-btn" data-view="arquivo" type="button">Arquivo</button>
+      </nav>
+      <div class="side-tools">
+        <button id="notificationsBtn" class="ghost-btn" type="button">Notificações <span id="notificationBadge" class="count-pill" hidden>0</span></button>
+        <button id="searchBtn" class="ghost-btn" type="button">Buscar em tudo</button>
+      </div>
+      <button id="sideCaptureBtn" class="primary-btn" type="button">+ Nova pendência</button>
+      <div class="side-user">
+        <span id="currentUser" class="user-chip"></span>
+        <button id="logoutBtn" class="ghost-btn" type="button">Sair</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="mobile-topbar">
+        <div class="brand-mark small" aria-hidden="true">H</div>
+        <strong>Hoje</strong>
+        <select id="workspaceSelectMobile" aria-label="Espaço atual"></select>
+        <button id="mobileNotificationsBtn" class="icon-btn" type="button" aria-label="Notificações">◉</button>
+        <button id="mobileSearchBtn" class="icon-btn" type="button" aria-label="Buscar">⌕</button>
+      </header>
+
+      <section id="view-hoje" class="view active-view" aria-labelledby="todayHeading">
+        <div class="hero panel">
+          <div>
+            <p class="eyebrow" id="todayKicker">Sua central diária</p>
+            <h2 id="todayHeading">O que precisa de você hoje?</h2>
+            <p id="todaySummary" class="muted">Carregando suas pendências...</p>
+          </div>
+          <button class="primary-btn hero-action open-capture" type="button">Capturar pendência</button>
+        </div>
+
+        <div id="metrics" class="metrics-grid" aria-live="polite"></div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Captura rápida</h3>
+              <p class="muted">Comece por um modelo. Você ajusta o resto na hora.</p>
+            </div>
+          </div>
+          <div class="template-row">
+            <button class="template-chip" data-template="conta" type="button">Pagar conta</button>
+            <button class="template-chip" data-template="cobrar" type="button">Cobrar cliente</button>
+            <button class="template-chip" data-template="documento" type="button">Pedir documento</button>
+            <button class="template-chip" data-template="racha" type="button">Rachar</button>
+            <button class="template-chip" data-template="casa" type="button">Tarefa da casa</button>
+            <button class="template-chip" data-template="estoque" type="button">Repor item</button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Esperando alguém</h3>
+              <span id="waitingCount" class="count-pill">0</span>
+            </div>
+            <div id="waitingList" class="mini-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Movimento recente</h3>
+            </div>
+            <div id="activityList" class="mini-list"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head wrap-head">
+            <div>
+              <h3>Pendências</h3>
+              <p class="muted">Atrasadas primeiro. Depois, o que vence hoje e em seguida.</p>
+            </div>
+            <label class="search-box">
+              <span class="sr-only">Buscar pendências</span>
+              <input id="searchInput" type="search" placeholder="Buscar título, pessoa ou categoria" />
+            </label>
+          </div>
+          <div id="filterPills" class="filter-row" role="tablist" aria-label="Filtros">
+            <button class="filter-pill active" data-filter="todas" type="button">Todas</button>
+            <button class="filter-pill" data-filter="atrasadas" type="button">Atrasadas</button>
+            <button class="filter-pill" data-filter="hoje" type="button">Hoje</button>
+            <button class="filter-pill" data-filter="aguardando" type="button">Aguardando</button>
+            <button class="filter-pill" data-filter="dinheiro" type="button">Dinheiro</button>
+            <button class="filter-pill" data-filter="proximas" type="button">Próximas 7 dias</button>
+          </div>
+          <div id="pendencyList" class="pendency-list"></div>
+        </div>
+      </section>
+
+      <section id="view-dinheiro" class="view" aria-labelledby="moneyHeading">
+        <div class="view-head">
+          <div>
+            <p class="eyebrow">A pagar, a receber, metas e investimentos</p>
+            <h2 id="moneyHeading">Finanças sem surpresa</h2>
+            <p class="muted">Valores vinculados às pendências, com o que já está comprometido.</p>
+          </div>
+          <button id="newTransactionBtn" class="secondary-btn" type="button">+ Lançamento</button>
+        </div>
+        <div id="moneyMetrics" class="metrics-grid"></div>
+        <div id="financeInsights" class="panel"></div>
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-head"><div><h3>Simulador de dívidas</h3><p class="muted">Compara avalanche (maior juros) e bola de neve (menor saldo).</p></div></div>
+            <div class="form-grid">
+              <label>Aporte extra/mês (R$)<input id="debtExtra" inputmode="decimal" placeholder="300,00" /></label>
+              <label>Estratégia<select id="debtStrategy"><option value="avalanche">Avalanche — maior juros</option><option value="snowball">Bola de neve — menor saldo</option></select></label>
+            </div>
+            <div class="button-row" style="margin-top:12px"><button id="simulateDebtBtn" class="primary-btn" type="button">Simular com minhas dívidas</button></div>
+            <div id="debtSimResult" class="sim-result muted">Cadastre dívidas no módulo abaixo e rode a simulação.</div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><h3>Onde guardar?</h3><p class="muted">CDB, Tesouro Selic, LCI/LCA e Tesouro IPCA+ já líquidos quando aplicável.</p></div></div>
+            <div class="form-grid">
+              <label>Valor (R$)<input id="invAmount" inputmode="decimal" value="10.000,00" /></label>
+              <label>Meses<input id="invMonths" type="number" min="1" value="12" /></label>
+              <label>CDI % a.a.<input id="invCdi" inputmode="decimal" value="10,50" /></label>
+              <label>Selic % a.a.<input id="invSelic" inputmode="decimal" value="10,50" /></label>
+              <label>IPCA % a.a.<input id="invIpca" inputmode="decimal" value="4,50" /></label>
+              <label>Spread IPCA+ % a.a.<input id="invSpread" inputmode="decimal" value="6,00" /></label>
+            </div>
+            <div class="button-row" style="margin-top:12px"><button id="simulateInvestmentBtn" class="primary-btn" type="button">Comparar produtos</button><button id="saveInvestmentBtn" class="secondary-btn" type="button">Salvar simulação</button></div>
+            <div id="invSimResult" class="sim-result muted">Informe valor e prazo. O IR regressivo e o limite do FGC entram no cálculo.</div>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-head"><h3>A pagar</h3></div>
+            <div id="payableList" class="mini-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>A receber</h3></div>
+            <div id="receivableList" class="mini-list"></div>
+          </div>
+        </div>
+        <div id="modules-financas"></div>
+        <div class="panel">
+          <div class="panel-head"><h3>Lançamentos registrados</h3></div>
+          <div id="transactionList" class="transaction-list"></div>
+        </div>
+      </section>
+
+      <section id="view-casa" class="view" aria-labelledby="homeHeading">
+        <div class="view-head">
+          <div>
+            <p class="eyebrow">Casa, compras e manutenção</p>
+            <h2 id="homeHeading">A casa tocando sem virar carga de uma pessoa</h2>
+            <p class="muted">Responsável por área, lista de compras, despensa, manutenção, pet e contas essenciais.</p>
+          </div>
+        </div>
+        <div id="homeInsights" class="panel"></div>
+        <div id="modules-casa"></div>
+      </section>
+
+      <section id="view-negocio" class="view" aria-labelledby="businessHeading">
+        <div class="view-head">
+          <div>
+            <p class="eyebrow">Pequeno negócio</p>
+            <h2 id="businessHeading">Vender, cobrar, repor e entregar</h2>
+            <p class="muted">Clientes, pipeline, orçamentos, produtos, pedidos, estoque, equipe e margem.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h3>Calculadora de preço</h3><p class="muted">Custo vira preço com impostos, taxa do canal e margem desejada.</p></div></div>
+          <div class="form-grid">
+            <label>Custo total (R$)<input id="priceCost" inputmode="decimal" placeholder="80,00" /></label>
+            <label>Margem desejada %<input id="priceMargin" inputmode="decimal" placeholder="35" /></label>
+            <label>Impostos %<input id="priceTax" inputmode="decimal" placeholder="6" /></label>
+            <label>Taxa do canal %<input id="priceFee" inputmode="decimal" placeholder="12" /></label>
+          </div>
+          <div class="button-row" style="margin-top:12px"><button id="simulatePricingBtn" class="primary-btn" type="button">Calcular preço sugerido</button></div>
+          <div id="pricingResult" class="sim-result muted">Ex.: custo R$ 80, margem 35%, impostos 6% e canal 12% → preço que fecha a conta.</div>
+          <div id="businessInsights" style="margin-top:16px"></div>
+        </div>
+        <div id="modules-negocio"></div>
+      </section>
+
+      <section id="view-vida" class="view" aria-labelledby="lifeHeading">
+        <div class="view-head">
+          <div>
+            <p class="eyebrow">Estudos, treino, eventos e decisões</p>
+            <h2 id="lifeHeading">Vida organizada em ritmo real</h2>
+            <p class="muted">Replaneja quando o dia quebra, registra evolução e confirma quem vem.</p>
+          </div>
+        </div>
+        <div id="lifeInsights" class="panel"></div>
+        <div id="modules-vida"></div>
+      </section>
+
+      <section id="view-compartilhados" class="view" aria-labelledby="sharedHeading">
+        <div class="view-head">
+          <div>
+            <p class="eyebrow">Casa, grupo ou negócio</p>
+            <h2 id="sharedHeading">Espaços compartilhados</h2>
+            <p class="muted">Cada espaço organiza pessoas, pendências, documentos e histórico.</p>
+          </div>
+          <div class="button-row">
+            <button id="seedBtn" class="secondary-btn" type="button">Dados de exemplo</button>
+            <button id="seedCompleteBtn" class="ghost-btn" type="button">Exemplos completos</button>
+            <button id="newWorkspaceBtn" class="primary-btn" type="button">Novo espaço</button>
+          </div>
+        </div>
+        <div id="workspaceCards" class="workspace-grid"></div>
+
+        <div class="two-col">
+          <form id="memberForm" class="panel form-stack">
+            <h3>Convidar pessoa</h3>
+            <p class="muted">Quando ela criar conta com o mesmo e-mail, entra automaticamente no espaço.</p>
+            <label>Nome<input id="memberName" required placeholder="Nome da pessoa" /></label>
+            <label>E-mail<input id="memberEmail" type="email" required placeholder="pessoa@exemplo.com" /></label>
+            <label>Acesso
+              <select id="memberRole">
+                <option value="editor">Pode editar</option>
+                <option value="viewer">Somente leitura</option>
+                <option value="admin">Administração</option>
+              </select>
+            </label>
+            <button class="primary-btn" type="submit">Adicionar ao espaço atual</button>
+          </form>
+
+          <form id="joinForm" class="panel form-stack">
+            <h3>Entrar com código</h3>
+            <p class="muted">Use o código de convite de outro espaço para participar dele.</p>
+            <label>Código<input id="joinCode" required placeholder="Ex.: A1B2C3D4" /></label>
+            <button class="secondary-btn" type="submit">Entrar no espaço</button>
+            <hr />
+            <h3>Planilha e arquivos</h3>
+            <p class="muted">Exporte sempre. Importe pendências de CSV com colunas como titulo, vencimento, valor e responsavel.</p>
+            <div class="button-row">
+              <button id="exportJsonBtn" class="ghost-btn" type="button">Exportar JSON</button>
+              <button id="exportCsvBtn" class="ghost-btn" type="button">Exportar CSV</button>
+              <label class="ghost-btn file-label">Importar CSV<input id="importFile" type="file" accept=".csv,text/csv" hidden /></label>
+            </div>
+          </form>
+        </div>
+
+        <div class="two-col">
+          <div class="panel form-stack" style="margin-top:0">
+            <h3>Configurações do espaço</h3>
+            <label>Regra de orçamento
+              <select id="workspaceBudgetRule">
+                <option value="50-30-20">50 essencial · 30 estilo · 20 futuro</option>
+                <option value="70-20-10">70 essencial · 20 estilo · 10 futuro</option>
+                <option value="personalizada">Personalizada nos orçamentos</option>
+              </select>
+            </label>
+            <label>Dia da revisão semanal
+              <select id="workspaceReviewDay">
+                <option value="domingo">Domingo</option><option value="segunda">Segunda</option><option value="terca">Terça</option><option value="quarta">Quarta</option><option value="quinta">Quinta</option><option value="sexta">Sexta</option><option value="sabado">Sábado</option>
+              </select>
+            </label>
+            <label>Resumo diário às<input id="workspaceDigestTime" type="time" value="08:00" /></label>
+            <button id="saveWorkspaceSettingsBtn" class="secondary-btn" type="button">Salvar configurações</button>
+          </div>
+          <div class="panel form-stack" style="margin-top:0">
+            <h3>Importar registros de planilha</h3>
+            <p class="muted">Escolha o módulo e envie um CSV. Cabeçalhos como nome/title, valor_centavos/status/data são reconhecidos.</p>
+            <label>Módulo<select id="importKind"></select></label>
+            <div class="button-row">
+              <label class="ghost-btn file-label">Enviar CSV<input id="importRecordsFile" type="file" accept=".csv,text/csv" hidden /></label>
+              <button id="exportRecordsJsonBtn" class="ghost-btn" type="button">Exportar módulo JSON</button>
+              <button id="exportRecordsCsvBtn" class="ghost-btn" type="button">Exportar módulo CSV</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-documentos" class="view" aria-labelledby="docsHeading">
+        <div class="view-head">
+          <div>
+            <p class="eyebrow">Nada sumindo no WhatsApp</p>
+            <h2 id="docsHeading">Documentos e faltando</h2>
+            <p class="muted">Arquivos anexados às pendências e documentos que ainda precisam chegar.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Faltando</h3></div>
+          <div id="missingDocs" class="mini-list"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Arquivos guardados</h3></div>
+          <div id="documentList" class="document-list"></div>
+        </div>
+        <div id="modules-documentos"></div>
+      </section>
+
+      <section id="view-arquivo" class="view" aria-labelledby="archiveHeading">
+        <div class="view-head">
+          <div>
+            <p class="eyebrow">Histórico preservado</p>
+            <h2 id="archiveHeading">Concluídas e canceladas</h2>
+            <p class="muted">A prova do que foi feito, pago, enviado ou resolvido.</p>
+          </div>
+        </div>
+        <div id="archiveList" class="pendency-list"></div>
+      </section>
+    </main>
+
+    <nav class="mobile-nav" aria-label="Principal">
+      <button class="nav-btn active" data-view="hoje" type="button">Hoje</button>
+      <button class="nav-btn" data-view="dinheiro" type="button">Finanças</button>
+      <button class="nav-btn" data-view="casa" type="button">Casa</button>
+      <button class="nav-btn" data-view="negocio" type="button">Negócio</button>
+      <button class="nav-btn" data-view="vida" type="button">Vida</button>
+      <button class="nav-btn" data-view="compartilhados" type="button">Espaços</button>
+      <button class="nav-btn" data-view="documentos" type="button">Docs</button>
+      <button class="nav-btn" data-view="arquivo" type="button">Arquivo</button>
+    </nav>
+    <button id="captureFab" class="fab open-capture" type="button" aria-label="Nova pendência">+</button>
+  </div>
+
+  <dialog id="captureModal" class="modal">
+    <form id="captureForm" class="modal-card form-stack" method="dialog">
+      <div class="modal-head">
+        <div><p class="eyebrow">Captura rápida</p><h2>Nova pendência</h2></div>
+        <button class="icon-btn close-modal" data-close="captureModal" type="button" aria-label="Fechar">×</button>
+      </div>
+      <label>O que precisa acontecer?<input id="capTitle" required placeholder="Ex.: Pagar conta de luz" /></label>
+      <div class="form-grid">
+        <label>Espaço<select id="capWorkspace"></select></label>
+        <label>Categoria<input id="capCategory" value="Geral" /></label>
+        <label>Responsável<select id="capResponsible"></select></label>
+        <label>Esperando quem?<input id="capWaitingFor" placeholder="Cliente, familiar, contador..." /></label>
+        <label>WhatsApp da pessoa<input id="capWaitingPhone" inputmode="tel" placeholder="Opcional: 11999999999" /></label>
+        <label>Vence em<input id="capDue" type="date" /></label>
+        <label>Repete<select id="capRecurrence">
+          <option value="nenhuma">Não repete</option>
+          <option value="diaria">Todo dia</option>
+          <option value="semanal">Toda semana</option>
+          <option value="mensal">Todo mês</option>
+        </select></label>
+        <label>Tipo financeiro<select id="capDirection">
+          <option value="nenhum">Sem valor</option>
+          <option value="pagar">A pagar</option>
+          <option value="receber">A receber</option>
+          <option value="reembolsar">Reembolsar</option>
+          <option value="ratear">Ratear</option>
+        </select></label>
+        <label>Valor (R$)<input id="capAmount" inputmode="decimal" placeholder="0,00" /></label>
+        <label id="capPayerWrap" hidden>Quem pagou tudo?<input id="capPayer" placeholder="Seu nome" /></label>
+      </div>
+      <div id="capSplitWrap" hidden>
+        <label>Participantes do rateio — um por linha: nome | parte em R$ | já pagou em R$
+          <textarea id="capSplit" rows="4" placeholder="Ana | 80,00 | 0&#10;Carlos | 80,00 | 80,00"></textarea>
+        </label>
+        <p class="muted">A soma das partes precisa fechar com o valor total.</p>
+      </div>
+      <label>Checklist — um item por linha. Prefixe DOC: para documento obrigatório.
+        <textarea id="capChecklist" rows="3" placeholder="DOC: Comprovante de endereço&#10;Guardar comprovante"></textarea>
+      </label>
+      <label>Observações<textarea id="capNotes" rows="3" placeholder="Complemento rápido, combinado ou referência..."></textarea></label>
+      <label>Anexo (foto/PDF até 4 MB)<input id="capFile" type="file" accept="image/*,.pdf" /></label>
+      <p id="captureError" class="error-text" role="alert"></p>
+      <div class="modal-actions">
+        <button class="ghost-btn close-modal" data-close="captureModal" type="button">Cancelar</button>
+        <button class="primary-btn" type="submit">Salvar pendência</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="detailModal" class="modal wide">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div><p class="eyebrow">Detalhe da pendência</p><h2 id="detailModalTitle">Pendência</h2></div>
+        <button class="icon-btn close-modal" data-close="detailModal" type="button" aria-label="Fechar">×</button>
+      </div>
+      <div id="detailContent"></div>
+    </div>
+  </dialog>
+
+  <dialog id="workspaceModal" class="modal">
+    <form id="workspaceForm" class="modal-card form-stack" method="dialog">
+      <div class="modal-head">
+        <div><p class="eyebrow">Novo espaço</p><h2>Casa, grupo ou negócio</h2></div>
+        <button class="icon-btn close-modal" data-close="workspaceModal" type="button" aria-label="Fechar">×</button>
+      </div>
+      <label>Nome<input id="wsName" required placeholder="Ex.: Casa & família" /></label>
+      <label>Tipo<select id="wsType"><option value="casa">Casa/família</option><option value="negocio">Negócio</option><option value="grupo">Grupo ou evento</option></select></label>
+      <p id="workspaceError" class="error-text"></p>
+      <div class="modal-actions"><button class="ghost-btn close-modal" data-close="workspaceModal" type="button">Cancelar</button><button class="primary-btn" type="submit">Criar espaço</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="transactionModal" class="modal">
+    <form id="transactionForm" class="modal-card form-stack" method="dialog">
+      <div class="modal-head">
+        <div><p class="eyebrow">Dinheiro</p><h2>Registrar lançamento</h2></div>
+        <button class="icon-btn close-modal" data-close="transactionModal" type="button" aria-label="Fechar">×</button>
+      </div>
+      <label>Pendência (opcional)<select id="txPendency"></select></label>
+      <label>Título<input id="txTitle" placeholder="Ex.: Conta de luz paga" /></label>
+      <div class="form-grid">
+        <label>Tipo<select id="txKind"><option value="pagamento">Pagamento</option><option value="recebimento">Recebimento</option></select></label>
+        <label>Valor (R$)<input id="txAmount" inputmode="decimal" required placeholder="0,00" /></label>
+        <label>Forma<select id="txMethod"><option>Pix</option><option>Cartão</option><option>Boleto</option><option>Dinheiro</option><option>Transferência</option></select></label>
+        <label>Data<input id="txDate" type="date" /></label>
+        <label>Feito por<input id="txPaidBy" /></label>
+        <label>Categoria<input id="txCategory" placeholder="Casa, vendas, metas..." /></label>
+        <label>Conta/carteira<select id="txAccount"><option value="">Sem conta vinculada</option></select></label>
+      </div>
+      <label class="check-line"><input id="txComplete" type="checkbox" /> Marcar pendência como concluída</label>
+      <p id="txError" class="error-text"></p>
+      <div class="modal-actions"><button class="ghost-btn close-modal" data-close="transactionModal" type="button">Cancelar</button><button class="primary-btn" type="submit">Salvar lançamento</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="recordModal" class="modal wide">
+    <form id="recordForm" class="modal-card form-stack" method="dialog">
+      <div class="modal-head">
+        <div><p class="eyebrow" id="recordModalKind">Registro</p><h2 id="recordModalTitle">Novo registro</h2></div>
+        <button class="icon-btn close-modal" data-close="recordModal" type="button" aria-label="Fechar">×</button>
+      </div>
+      <div id="recordFields" class="form-grid"></div>
+      <p id="recordError" class="error-text" role="alert"></p>
+      <div class="modal-actions">
+        <button class="ghost-btn close-modal" data-close="recordModal" type="button">Cancelar</button>
+        <button class="primary-btn" type="submit">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="notificationsModal" class="modal wide">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div><p class="eyebrow">Central de avisos</p><h2>Notificações</h2></div>
+        <button class="icon-btn close-modal" data-close="notificationsModal" type="button" aria-label="Fechar">×</button>
+      </div>
+      <div class="button-row" style="margin:14px 0"><button id="markAllReadBtn" class="secondary-btn" type="button">Marcar tudo como lido</button><button id="refreshNotificationsBtn" class="ghost-btn" type="button">Atualizar avisos</button></div>
+      <div id="notificationList" class="mini-list"></div>
+    </div>
+  </dialog>
+
+  <dialog id="searchModal" class="modal wide">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div><p class="eyebrow">Busca global</p><h2>Encontrar qualquer coisa</h2></div>
+        <button class="icon-btn close-modal" data-close="searchModal" type="button" aria-label="Fechar">×</button>
+      </div>
+      <label style="display:grid;gap:7px;margin-top:16px;font-weight:750">O que você procura?<input id="globalSearchInput" placeholder="Conta de luz, cliente, produto, meta..." /></label>
+      <div id="searchResults" class="mini-list" style="margin-top:16px"></div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
