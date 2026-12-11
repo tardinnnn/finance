@@ -1,0 +1,19 @@
+[Unit]
+Description=Hoje - copiloto operacional
+After=network.target
+
+[Service]
+Type=simple
+User=hoje
+WorkingDirectory=/opt/hoje
+Environment=PORT=3000
+Environment=DATABASE_FILE=/opt/hoje/data/db.db
+Environment=BACKUP_DIR=/opt/hoje/backups
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

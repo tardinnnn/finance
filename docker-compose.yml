@@ -1,0 +1,15 @@
+services:
+  hoje:
+    build: .
+    container_name: hoje
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      DATABASE_FILE: /app/data/db.db
+      BACKUP_DIR: /app/backups
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      RECEIPT_AI_MODEL: ${RECEIPT_AI_MODEL:-claude-sonnet-5-5}
+    volumes:
+      - ./data:/app/data
+      - ./backups:/app/backups
