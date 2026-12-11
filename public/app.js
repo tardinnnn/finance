@@ -18,6 +18,9 @@ const state = {
   lifeDash: null,
   recordEditing: null,
   lastInvestment: null,
+  showAllTransactions: false,
+  receiptFile: null,
+  receipt: null,
   summary: null,
   filter: 'todas',
   search: '',
@@ -306,7 +309,8 @@ function quoteTotalCentsClient(data = {}) {
 
 function showView(name) {
   $$('.view').forEach((view) => view.classList.toggle('active-view', view.id === `view-${name}`));
-  $$('.nav-btn').forEach((button) => button.classList.toggle('active', button.dataset.view === name));
+  $$('.nav-btn[data-view]').forEach((button) => button.classList.toggle('active', button.dataset.view === name));
+  closeDialog('moreModal');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -345,7 +349,6 @@ function pendencyCard(pendency, { archive = false } = {}) {
         <div>
           <h4>${escapeHtml(pendency.title)}</h4>
           <p class="muted">${escapeHtml(pendency.status === 'aguardando' ? `Esperando: ${ballLabel(pendency)}` : `Responsável: ${ballLabel(pendency)}`)} · ${formatDate(pendency.dueAt)}${checklist.length ? ` · checklist ${done}/${checklist.length}` : ''}</p>
-          ${pendency.notes ? `<p class="muted">${escapeHtml(pendency.notes)}</p>` : ''}
           <div class="pendency-meta">${badges}</div>
         </div>
         <div>${money}${archive ? `<div class="button-row"><button class="ghost-btn" data-restore="${pendency.id}" type="button">Reabrir</button></div>` : ''}</div>
@@ -432,10 +435,25 @@ function renderMoney() {
     </div>`).join('') : `<div class="empty-state">${empty}</div>`;
   $('#payableList').innerHTML = renderMini(payable, 'Nada a pagar por aqui.');
   $('#receivableList').innerHTML = renderMini(receivable, 'Nada a receber por aqui.');
-  $('#transactionList').innerHTML = state.transactions.length ? state.transactions.map((item) => `
+  const txCount = $('#transactionCount');
+  if (txCount) txCount.textContent = state.transactions.length;
+  const showAllBtn = $('#showAllTransactionsBtn');
+  if (showAllBtn) {
+    showAllBtn.hidden = state.transactions.length <= 12;
+    showAllBtn.textContent = state.showAllTransactions ? 'Mostrar menos' : `Ver todos os ${state.transactions.length}`;
+  }
+  const visibleTransactions = state.showAllTransactions ? state.transactions : state.transactions.slice(0, 12);
+  $('#transactionList').innerHTML = visibleTransactions.length ? visibleTransactions.map((item) => {
+    const receiptItems = item.receipt?.items || [];
+    const details = `${escapeHtml(item.category || 'Geral')} · ${escapeHtml(item.method)} · ${formatDate(item.date)}${item.hasReceipt || item.receipt ? ` · ${receiptItems.length} ${receiptItems.length === 1 ? 'item' : 'itens'}` : ''}`;
+    const receiptLink = item.hasReceipt || item.receipt
+      ? `<a class="small-btn" data-receipt-link href="/api/transactions/${item.id}/receipt" target="_blank" rel="noreferrer">ver recibo</a>`
+      : '';
+    return `
     <div class="tx-item" ${item.pendencyId ? `data-open="${item.pendencyId}"` : ''}>
-      <div class="pendency-main"><div><strong>${escapeHtml(item.title)}</strong><div class="muted">${escapeHtml(item.method)} · ${formatDate(item.date)} · por ${escapeHtml(item.paidByName)}</div></div><span class="amount">${item.kind === 'recebimento' ? '+' : '−'} ${formatMoney(item.amountCents)}</span></div>
-    </div>`).join('') : '<div class="empty-state">Registre um pagamento ou recebimento a partir de uma pendência.</div>';
+      <div class="pendency-main"><div><strong>${escapeHtml(item.title)}</strong><div class="muted">${details}</div>${receiptLink ? `<div style="margin-top:8px">${receiptLink}</div>` : ''}</div><span class="amount">${item.kind === 'recebimento' ? '+' : '−'} ${formatMoney(item.amountCents)}</span></div>
+    </div>`;
+  }).join('') : '<div class="empty-state">Registre um pagamento ou recebimento a partir de uma pendência.</div>';
   void today;
 }
 
@@ -445,11 +463,16 @@ function renderDocuments() {
       <div><strong>${escapeHtml(item.item.text)}</strong><div class="muted">${escapeHtml(item.pendencyTitle)} · ${formatDate(item.dueAt)}${item.waitingFor ? ` · aguardando ${escapeHtml(item.waitingFor)}` : ''}</div></div>
       <span class="badge amber">Faltando</span>
     </div>`).join('') : '<div class="empty-state">Nenhum documento faltando.</div>';
-  $('#documentList').innerHTML = state.documents.length ? state.documents.map((item) => `
+  $('#documentList').innerHTML = state.documents.length ? state.documents.map((item) => {
+    const href = item.href || `/api/pendencies/${item.pendencyId}/attachments/${item.attachment?.id || ''}`;
+    const name = item.attachment?.name || item.pendencyTitle || 'Documento';
+    const uploadedBy = item.attachment?.uploadedBy || '';
+    return `
     <div class="doc-item">
-      <div class="pendency-main"><div><strong>${escapeHtml(item.attachment.name)}</strong><div class="muted">${escapeHtml(item.pendencyTitle)} · ${formatDate(item.dueAt)} · ${escapeHtml(item.attachment.uploadedBy || '')}</div></div>
-      <a class="secondary-btn" href="/api/pendencies/${item.pendencyId}/attachments/${item.attachment.id}" target="_blank" rel="noreferrer">Abrir</a></div>
-    </div>`).join('') : '<div class="empty-state">Anexe fotos, PDFs e comprovantes nas pendências.</div>';
+      <div class="pendency-main"><div><strong>${escapeHtml(name)}</strong><div class="muted">${escapeHtml(item.pendencyTitle)} · ${formatDate(item.dueAt)}${uploadedBy ? ` · ${escapeHtml(uploadedBy)}` : ''}</div></div>
+      <a class="secondary-btn" href="${escapeHtml(href)}" target="_blank" rel="noreferrer">Abrir</a></div>
+    </div>`;
+  }).join('') : '<div class="empty-state">Anexe fotos, PDFs e comprovantes nas pendências.</div>';
 }
 
 function renderWorkspaces() {
@@ -520,6 +543,11 @@ function recordActions(record) {
   return buttons.join('');
 }
 
+function storedOpenModules() {
+  try { return new Set(JSON.parse(localStorage.getItem('hoje_open_modules') || '[]')); }
+  catch { return new Set(); }
+}
+
 function buildModuleShells() {
   if (moduleShellsBuilt) return;
   moduleShellsBuilt = true;
@@ -530,17 +558,37 @@ function buildModuleShells() {
     bySection[section] = container;
     container.innerHTML = '';
   }
+  const openModules = storedOpenModules();
   for (const module of MODULES) {
     const container = bySection[module.section];
     if (!container) continue;
-    const panel = document.createElement('div');
-    panel.className = 'panel module-panel';
+    const panel = document.createElement('details');
+    panel.className = 'panel module-panel collapsible';
+    panel.dataset.moduleKind = module.kind;
+    panel.open = openModules.has(module.kind);
     panel.innerHTML = `
-      <div class="panel-head">
-        <div><h3>${escapeHtml(module.title)}</h3><p class="muted">${escapeHtml(module.desc)}</p></div>
-        <div class="button-row"><span class="module-count" id="module-count-${module.kind}"></span><button class="secondary-btn" data-add-record="${module.kind}" type="button">+ Novo</button></div>
-      </div>
-      <div id="module-list-${module.kind}" class="record-list"></div>`;
+      <summary class="collapsible-summary">
+        <span class="collapsible-text"><span class="collapsible-title">${escapeHtml(module.title)}</span><span class="muted">${escapeHtml(module.desc)}</span></span>
+        <span class="module-count" id="module-count-${module.kind}"></span>
+        <button class="secondary-btn" data-add-record="${module.kind}" type="button">+ Novo</button>
+        <svg class="collapsible-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <div class="collapsible-body">
+        <div id="module-list-${module.kind}" class="record-list"></div>
+      </div>`;
+    panel.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-add-record]');
+      if (button) {
+        event.preventDefault();
+        event.stopPropagation();
+        openRecordModal(button.dataset.addRecord);
+      }
+    });
+    panel.addEventListener('toggle', () => {
+      const current = storedOpenModules();
+      if (panel.open) current.add(module.kind); else current.delete(module.kind);
+      localStorage.setItem('hoje_open_modules', JSON.stringify([...current]));
+    });
     container.append(panel);
   }
   const importSelect = $('#importKind');
@@ -556,9 +604,9 @@ function renderModules() {
     const count = document.getElementById(`module-count-${module.kind}`);
     if (!list) continue;
     const records = recordsOf(module.kind);
-    if (count) count.textContent = records.length ? `${records.length} registro(s)` : '';
+    if (count) count.textContent = records.length ? String(records.length) : '';
     if (!records.length) {
-      list.innerHTML = `<div class="empty-state">Nenhum registro ainda. <button class="secondary-btn" data-add-record="${module.kind}" type="button">Adicionar</button></div>`;
+      list.innerHTML = '<div class="empty-state">Nenhum registro ainda.</div>';
       continue;
     }
     const decisionWinners = new Set();
@@ -614,7 +662,7 @@ function renderInsights() {
   const financeEl = $('#financeInsights');
   if (financeEl) {
     if (!finance) {
-      financeEl.innerHTML = '<h3>Leitura financeira</h3><p class="muted">Carregando...</p>';
+      financeEl.innerHTML = '<h3>Visão geral</h3><p class="muted">Carregando...</p>';
     } else {
       const essentialMonthly = (finance.budgets || []).filter((item) => item.record.data.group === 'Essencial').reduce((sum, item) => sum + (Number(item.record.data.limitCents) || 0), 0);
       const emergency = essentialMonthly ? `${formatMoney(essentialMonthly * 3)} a ${formatMoney(essentialMonthly * 6)}` : 'Cadastre orçamentos “Essencial”';
@@ -626,7 +674,7 @@ function renderInsights() {
       const anomalyRows = (finance.utilityAnomalies || []).slice(0, 4).map((item) => `<div class="activity-row"><span>Conta de ${escapeHtml(item.utility)} fora do padrão</span><span class="badge red">+${escapeHtml(item.changePercent)}%</span></div>`).join('');
       const cashRows = (finance.cashflow || []).map((item) => `<div class="activity-row"><span>${escapeHtml(item.month)}</span><span>${formatMoney(item.incomeCents)} · −${formatMoney(item.expenseCents)} · <strong>${formatMoney(item.netCents)}</strong></span></div>`).join('');
       financeEl.innerHTML = `
-        <div class="panel-head"><div><h3>Leitura financeira</h3><p class="muted">Reserva de emergência ideal (3–6× essenciais): <strong>${emergency}</strong></p></div></div>
+        <div class="panel-head"><div><h3>Visão geral</h3><p class="muted">Reserva de emergência ideal (3–6× essenciais): <strong>${emergency}</strong></p></div></div>
         <div class="insight-grid">
           ${insightCard('Saldo nas contas', formatMoney(finance.accountsTotalCents), `${(finance.accounts || []).length} conta(s) cadastrada(s)`)}
           ${insightCard('Livre estimado', formatMoney(finance.safeToSpendCents), `${formatMoney(finance.payableNext30Cents)} comprometido nos próximos 30 dias`, 'warning')}
@@ -957,6 +1005,7 @@ async function switchWorkspace(id) {
   state.workspaceId = id;
   localStorage.setItem('hoje_workspace', id);
   state.selectedId = '';
+  state.showAllTransactions = false;
   closeDialog('detailModal');
   await loadAll();
 }
@@ -1472,8 +1521,304 @@ async function enterExistingSession() {
   await flushOutbox(false);
 }
 
+const RECEIPT_CATEGORY_OPTIONS = ['Mercado', 'Restaurante', 'Delivery', 'Farmácia', 'Saúde', 'Transporte', 'Combustível', 'Casa', 'Manutenção', 'Contas', 'Educação', 'Lazer', 'Vestuário', 'Pet', 'Beleza', 'Eletrônicos', 'Serviços', 'Negócio', 'Impostos', 'Outros'];
+const RECEIPT_DOCUMENT_LABELS = {
+  cupom_fiscal: 'Cupom fiscal',
+  nfce: 'NFC-e',
+  nfe: 'NF-e',
+  recibo: 'Recibo',
+  comprovante_pagamento: 'Comprovante de pagamento',
+  fatura: 'Fatura',
+  outro: 'Documento',
+};
+
+function formatCnpj(value) {
+  const digits = String(value || '').replace(/\D/g, '');
+  if (digits.length !== 14) return digits;
+  return `${digits.slice(0, 2)}.${digits.slice(2, 5)}.${digits.slice(5, 8)}/${digits.slice(8, 12)}-${digits.slice(12)}`;
+}
+
+function setReceiptStep(step) {
+  $('#receiptStepChoose').hidden = step !== 'choose';
+  $('#receiptStepLoading').hidden = step !== 'loading';
+  $('#receiptStepReview').hidden = step !== 'review';
+}
+
+function readDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error('Não consegui ler o arquivo.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function compressReceiptImage(file) {
+  if (typeof createImageBitmap !== 'function') {
+    throw new Error('Não consegui abrir esta imagem neste navegador. Envie JPG/PNG ou PDF.');
+  }
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  } catch {
+    throw new Error('Não consegui abrir esta imagem (HEIC pode não ser suportado no Chrome). Envie JPG/PNG ou PDF.');
+  }
+  try {
+    const maxSide = 2000;
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height) || 1);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    let dataUrl = '';
+    for (const quality of [0.86, 0.78, 0.7, 0.6, 0.5, 0.4]) {
+      dataUrl = canvas.toDataURL('image/jpeg', quality);
+      if (dataUrl.length * 0.75 <= 4.5 * 1024 * 1024) break;
+    }
+    if (dataUrl.length * 0.75 > 4.5 * 1024 * 1024) {
+      throw new Error('A foto continua grande demais. Tire uma foto mais próxima do recibo.');
+    }
+    return {
+      dataUrl,
+      name: file.name.replace(/\.[^.]+$/, '') + '.jpg',
+      type: 'image/jpeg',
+      size: Math.round(dataUrl.length * 0.75),
+    };
+  } finally {
+    bitmap.close?.();
+  }
+}
+
+async function processReceiptFile(file) {
+  if (!file) return;
+  $('#receiptChooseError').textContent = '';
+  let processed;
+  try {
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    if (isPdf) {
+      if (file.size > 5 * 1024 * 1024) throw new Error('PDF maior que 5 MB. Envie um arquivo menor.');
+      processed = { dataUrl: await readDataUrl(file), name: file.name, type: 'application/pdf', size: file.size };
+    } else if (file.type.startsWith('image/')) {
+      processed = await compressReceiptImage(file);
+    } else {
+      throw new Error('Use uma foto (JPG/PNG) ou um PDF do recibo.');
+    }
+  } catch (error) {
+    setReceiptStep('choose');
+    $('#receiptChooseError').textContent = error.message;
+    return;
+  }
+
+  state.receiptFile = processed;
+  state.receipt = { extraction: null, insights: [], aiConfigured: false, readByAi: false };
+  setReceiptStep('loading');
+
+  let scan = null;
+  try {
+    scan = await api('/api/receipts/scan', {
+      method: 'POST',
+      body: JSON.stringify({ workspaceId: state.workspaceId, dataUrl: processed.dataUrl, today: todayLocal() }),
+    });
+  } catch (error) {
+    scan = {
+      aiConfigured: false,
+      extraction: null,
+      scanError: true,
+      insights: [{ tone: 'amber', title: 'Não consegui ler com IA', text: `${error.message} Você ainda pode preencher manualmente e salvar a foto.` }],
+    };
+  }
+
+  if (scan.aiConfigured && scan.extraction) {
+    state.receipt = {
+      extraction: scan.extraction,
+      insights: scan.insights || [],
+      aiConfigured: true,
+      readByAi: true,
+    };
+  } else {
+    state.receipt = {
+      extraction: null,
+      insights: scan.insights?.length ? scan.insights : [{
+        tone: 'amber',
+        title: scan.scanError ? 'Leitura automática indisponível' : 'Leitura por IA não configurada',
+        text: scan.scanError
+          ? 'Confira os valores na foto e preencha manualmente. A foto será salva mesmo assim.'
+          : 'Este servidor está sem a chave de IA. Preencha manualmente — a foto será salva como recibo.',
+      }],
+      aiConfigured: false,
+      readByAi: false,
+    };
+  }
+  fillReceiptReview();
+  setReceiptStep('review');
+}
+
+function fillReceiptReview() {
+  const file = state.receiptFile;
+  const extraction = state.receipt?.extraction || null;
+  const preview = $('#receiptPreview');
+  if (file?.dataUrl?.startsWith('data:image/')) {
+    preview.innerHTML = `<img src="${escapeHtml(file.dataUrl)}" alt="Foto do recibo" />`;
+  } else if (file) {
+    preview.innerHTML = `<div><strong>PDF · ${escapeHtml(file.name)}</strong><p class="muted">Prévia do PDF aparece nos Documentos.</p></div>`;
+  } else {
+    preview.innerHTML = '<p class="muted">Sem foto.</p>';
+  }
+
+  const accounts = recordsOf('account');
+  $('#receiptAccount').innerHTML = '<option value="">Sem conta vinculada</option>' + accounts.map((item) => `<option value="${item.id}">${escapeHtml(item.title)}</option>`).join('');
+  const usedCategories = new Set(RECEIPT_CATEGORY_OPTIONS);
+  state.transactions.forEach((item) => { if (item.category) usedCategories.add(item.category); });
+  recordsOf('budget').forEach((item) => { if (item.data.category) usedCategories.add(item.data.category); });
+  $('#receiptCategoryList').innerHTML = [...usedCategories].map((category) => `<option value="${escapeHtml(category)}"></option>`).join('');
+
+  $('#receiptMerchant').value = extraction?.merchant || '';
+  $('#receiptAmount').value = extraction ? (Number(extraction.totalCents || 0) / 100).toFixed(2).replace('.', ',') : '';
+  $('#receiptDate').value = extraction?.date || todayLocal();
+  $('#receiptCategory').value = extraction?.category || '';
+  $('#receiptMethod').value = extraction?.paymentMethod || '';
+  $('#receiptPaidBy').value = '';
+  const noteParts = [];
+  if (extraction?.installments > 1) noteParts.push(`Parcelado em ${extraction.installments}×`);
+  if (extraction?.notes) noteParts.push(extraction.notes);
+  $('#receiptNotes').value = noteParts.join('\n');
+  $('#receiptError').textContent = '';
+
+  const rows = [];
+  if (extraction) {
+    const typeLabel = RECEIPT_DOCUMENT_LABELS[extraction.documentType] || 'Documento';
+    const details = [formatCnpj(extraction.cnpj), extraction.time].filter(Boolean).join(' · ');
+    rows.push({
+      tone: 'green',
+      title: 'Recibo lido',
+      text: details ? `${typeLabel} · ${details}` : typeLabel,
+    });
+    if (extraction.notes) rows.push({ tone: 'gray', title: 'Observação da leitura', text: extraction.notes });
+  }
+  rows.push(...(state.receipt?.insights || []));
+  $('#receiptInsights').innerHTML = rows.map((item) => `
+    <div class="receipt-insight tone-${escapeHtml(item.tone || 'gray')}"><span class="dot"></span><div><strong>${escapeHtml(item.title)}</strong><br><span>${escapeHtml(item.text || '')}</span></div></div>`).join('');
+
+  const items = extraction?.items || [];
+  $('#receiptItemsCount').textContent = `${items.length} ${items.length === 1 ? 'item lido' : 'itens lidos'}`;
+  $('#receiptItemsBody').innerHTML = items.length
+    ? items.map((item) => `<tr><td>${escapeHtml(item.name)}</td><td>${escapeHtml(item.quantity)}</td><td>${formatMoney(item.totalCents)}</td></tr>`).join('')
+    : '<tr><td colspan="3" class="muted">Nenhum item lido. Confira o valor total.</td></tr>';
+
+  const candidates = state.pendencies.filter((item) => isActive(item) && ['pagar', 'reembolsar', 'ratear'].includes(item.direction));
+  const matching = extraction ? candidates.find((item) => Number(item.amountCents) === Number(extraction.totalCents)) : null;
+  $('#receiptPendencyOptions').innerHTML = `
+    <label><input type="radio" name="receiptPendencyLink" value="" ${matching ? '' : 'checked'} /><span>Nenhuma pendência</span></label>
+    ${candidates.map((item) => `
+      <label><input type="radio" name="receiptPendencyLink" value="${item.id}" ${matching?.id === item.id ? 'checked' : ''} />
+      <span><strong>${escapeHtml(item.title)}</strong><br><span class="muted">${formatDate(item.dueAt)} · ${formatMoney(item.amountCents)}</span></span></label>`).join('')}
+    ${candidates.length ? '' : '<p class="muted">Nenhuma pendência a pagar em aberto.</p>'}`;
+  $('#receiptLinkDetails').open = Boolean(matching);
+  $('#receiptCompletePendency').checked = true;
+}
+
+function openReceipt() {
+  state.receiptFile = null;
+  state.receipt = null;
+  $('#receiptCameraInput').value = '';
+  $('#receiptFileInput').value = '';
+  $('#receiptChooseError').textContent = '';
+  $('#receiptMerchant').value = '';
+  $('#receiptAmount').value = '';
+  $('#receiptDate').value = todayLocal();
+  $('#receiptCategory').value = '';
+  $('#receiptMethod').value = '';
+  $('#receiptPaidBy').value = '';
+  $('#receiptNotes').value = '';
+  $('#receiptError').textContent = '';
+  $('#receiptPreview').innerHTML = '';
+  $('#receiptInsights').innerHTML = '';
+  $('#receiptItemsBody').innerHTML = '';
+  $('#receiptItemsCount').textContent = '0 itens lidos';
+  setReceiptStep('choose');
+  openDialog('receiptModal');
+}
+
+async function saveReceipt(event) {
+  event.preventDefault();
+  const errorEl = $('#receiptError');
+  errorEl.textContent = '';
+  const merchant = $('#receiptMerchant').value.trim();
+  const amountCents = parseMoney($('#receiptAmount').value);
+  const date = $('#receiptDate').value;
+  if (!merchant || !amountCents || !date) {
+    errorEl.textContent = 'Preencha estabelecimento, valor e data.';
+    return;
+  }
+  const extraction = state.receipt?.extraction || null;
+  const selectedPendency = document.querySelector('input[name="receiptPendencyLink"]:checked')?.value || '';
+  try {
+    await api('/api/receipts', {
+      method: 'POST',
+      body: JSON.stringify({
+        workspaceId: state.workspaceId,
+        merchant,
+        title: merchant,
+        amountCents,
+        date,
+        category: $('#receiptCategory').value.trim(),
+        method: $('#receiptMethod').value || 'Pix',
+        accountId: $('#receiptAccount').value,
+        paidByName: $('#receiptPaidBy').value.trim(),
+        notes: $('#receiptNotes').value.trim(),
+        pendencyId: selectedPendency || '',
+        completePendency: Boolean(selectedPendency && $('#receiptCompletePendency').checked),
+        cnpj: extraction?.cnpj || '',
+        accessKey: extraction?.accessKey || '',
+        documentType: extraction?.documentType || 'outro',
+        installments: extraction?.installments || 1,
+        items: extraction?.items || [],
+        readByAi: Boolean(state.receipt?.readByAi),
+        fileName: state.receiptFile?.name || 'Recibo',
+        fileType: state.receiptFile?.type || '',
+        dataUrl: state.receiptFile?.dataUrl || '',
+      }),
+    });
+    closeDialog('receiptModal');
+    await loadAll();
+    toast(`Lançamento salvo: ${merchant} · ${formatMoney(amountCents)}`);
+  } catch (error) {
+    errorEl.textContent = error.message;
+  }
+}
+
 function bindEvents() {
-  $$('.nav-btn').forEach((button) => button.addEventListener('click', () => showView(button.dataset.view)));
+  $$('.nav-btn[data-view]').forEach((button) => button.addEventListener('click', () => showView(button.dataset.view)));
+  $('#moreNavBtn')?.addEventListener('click', () => openDialog('moreModal'));
+  $$('.open-receipt').forEach((button) => button.addEventListener('click', openReceipt));
+  $('#receiptCameraInput').addEventListener('change', (event) => processReceiptFile(event.target.files?.[0]));
+  $('#receiptFileInput').addEventListener('change', (event) => processReceiptFile(event.target.files?.[0]));
+  const dropzone = $('#receiptDropzone');
+  if (dropzone) {
+    ['dragenter', 'dragover'].forEach((name) => dropzone.addEventListener(name, (event) => { event.preventDefault(); dropzone.classList.add('dragging'); }));
+    ['dragleave', 'drop'].forEach((name) => dropzone.addEventListener(name, (event) => { event.preventDefault(); dropzone.classList.remove('dragging'); }));
+    dropzone.addEventListener('drop', (event) => processReceiptFile(event.dataTransfer?.files?.[0]));
+  }
+  document.addEventListener('paste', (event) => {
+    if (!$('#receiptModal')?.open) return;
+    const file = [...(event.clipboardData?.files || [])][0];
+    if (file) processReceiptFile(file);
+  });
+  $('#receiptChangeBtn').addEventListener('click', () => {
+    state.receiptFile = null;
+    state.receipt = null;
+    $('#receiptCameraInput').value = '';
+    $('#receiptFileInput').value = '';
+    setReceiptStep('choose');
+  });
+  $('#receiptReviewForm').addEventListener('submit', saveReceipt);
+  $('#showAllTransactionsBtn')?.addEventListener('click', () => {
+    state.showAllTransactions = !state.showAllTransactions;
+    renderMoney();
+  });
   $$('.close-modal').forEach((button) => button.addEventListener('click', () => closeDialog(button.dataset.close)));
   $$('.template-chip').forEach((button) => button.addEventListener('click', () => openCapture(button.dataset.template)));
   bindOpenCaptureButtons();
@@ -1492,6 +1837,7 @@ function bindEvents() {
   }));
 
   document.addEventListener('click', async (event) => {
+    if (event.target.closest('[data-receipt-link]')) return;
     const addRecord = event.target.closest('[data-add-record]');
     if (addRecord) { openRecordModal(addRecord.dataset.addRecord); return; }
     const editRecord = event.target.closest('[data-edit-record]');
@@ -1907,12 +2253,15 @@ function bindEvents() {
   $('#exportRecordsJsonBtn').addEventListener('click', () => exportRecords('json'));
   $('#exportRecordsCsvBtn').addEventListener('click', () => exportRecords('csv'));
 
-  $('#logoutBtn').addEventListener('click', () => {
+  const logout = () => {
     setToken('');
     state.user = null;
+    closeDialog('moreModal');
     $('#appView').hidden = true;
     $('#authView').hidden = false;
-  });
+  };
+  $('#logoutBtn').addEventListener('click', logout);
+  $('#mobileLogoutBtn')?.addEventListener('click', logout);
 
   window.addEventListener('online', () => flushOutbox(true));
 }

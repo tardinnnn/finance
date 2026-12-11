@@ -55,20 +55,21 @@
         <select id="workspaceSelect" aria-label="Espaço atual"></select>
       </label>
       <nav class="side-nav" aria-label="Principal">
-        <button class="nav-btn active" data-view="hoje" type="button">Hoje</button>
-        <button class="nav-btn" data-view="dinheiro" type="button">Finanças</button>
-        <button class="nav-btn" data-view="casa" type="button">Casa</button>
-        <button class="nav-btn" data-view="negocio" type="button">Negócio</button>
-        <button class="nav-btn" data-view="vida" type="button">Vida</button>
-        <button class="nav-btn" data-view="compartilhados" type="button">Compartilhados</button>
-        <button class="nav-btn" data-view="documentos" type="button">Documentos</button>
-        <button class="nav-btn" data-view="arquivo" type="button">Arquivo</button>
+        <button class="nav-btn active" data-view="hoje" type="button"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg><span>Hoje</span></button>
+        <button class="nav-btn" data-view="dinheiro" type="button"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v3"/><path d="M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Z"/><path d="M16 13.5h.01"/></svg><span>Finanças</span></button>
+        <button class="nav-btn" data-view="casa" type="button"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M2 21h20"/><path d="M8 7h2M8 11h2M8 15h2M12 7h2M12 11h2"/></svg><span>Casa</span></button>
+        <button class="nav-btn" data-view="negocio" type="button"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg><span>Negócio</span></button>
+        <button class="nav-btn" data-view="vida" type="button"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.3 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3.4 1-4.5 2.5C10.9 4 9.3 3 7.5 3A5.5 5.5 0 0 0 2 8.5c0 2.2 1.5 4 3 5.5l7 7Z"/></svg><span>Vida</span></button>
+        <button class="nav-btn" data-view="documentos" type="button"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg><span>Documentos</span></button>
+        <button class="nav-btn" data-view="arquivo" type="button"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/></svg><span>Arquivo</span></button>
+        <button class="nav-btn" data-view="compartilhados" type="button"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Espaços</span></button>
       </nav>
       <div class="side-tools">
-        <button id="notificationsBtn" class="ghost-btn" type="button">Notificações <span id="notificationBadge" class="count-pill" hidden>0</span></button>
-        <button id="searchBtn" class="ghost-btn" type="button">Buscar em tudo</button>
+        <button id="notificationsBtn" class="side-tool-btn" type="button"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span>Notificações</span><span id="notificationBadge" class="count-pill" hidden>0</span></button>
+        <button id="searchBtn" class="side-tool-btn" type="button"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>Buscar</span></button>
       </div>
-      <button id="sideCaptureBtn" class="primary-btn" type="button">+ Nova pendência</button>
+      <button id="sideReceiptBtn" class="primary-btn open-receipt" type="button"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg><span>Escanear recibo</span></button>
+      <button id="sideCaptureBtn" class="secondary-btn" type="button">+ Nova pendência</button>
       <div class="side-user">
         <span id="currentUser" class="user-chip"></span>
         <button id="logoutBtn" class="ghost-btn" type="button">Sair</button>
@@ -80,29 +81,26 @@
         <div class="brand-mark small" aria-hidden="true">H</div>
         <strong>Hoje</strong>
         <select id="workspaceSelectMobile" aria-label="Espaço atual"></select>
-        <button id="mobileNotificationsBtn" class="icon-btn" type="button" aria-label="Notificações">◉</button>
-        <button id="mobileSearchBtn" class="icon-btn" type="button" aria-label="Buscar">⌕</button>
+        <button id="mobileNotificationsBtn" class="icon-btn" type="button" aria-label="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg></button>
+        <button id="mobileSearchBtn" class="icon-btn" type="button" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
       </header>
 
       <section id="view-hoje" class="view active-view" aria-labelledby="todayHeading">
-        <div class="hero panel">
+        <div class="today-head">
           <div>
-            <p class="eyebrow" id="todayKicker">Sua central diária</p>
-            <h2 id="todayHeading">O que precisa de você hoje?</h2>
+            <h2 id="todayHeading">Hoje</h2>
             <p id="todaySummary" class="muted">Carregando suas pendências...</p>
           </div>
-          <button class="primary-btn hero-action open-capture" type="button">Capturar pendência</button>
+          <div class="today-actions button-row">
+            <button class="secondary-btn open-capture" type="button">+ Nova pendência</button>
+            <button class="primary-btn open-receipt" type="button"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg><span>Escanear recibo</span></button>
+          </div>
         </div>
 
         <div id="metrics" class="metrics-grid" aria-live="polite"></div>
 
-        <div class="panel">
-          <div class="panel-head">
-            <div>
-              <h3>Captura rápida</h3>
-              <p class="muted">Comece por um modelo. Você ajusta o resto na hora.</p>
-            </div>
-          </div>
+        <div class="quick-row">
+          <span class="quick-label">Criar rápido:</span>
           <div class="template-row">
             <button class="template-chip" data-template="conta" type="button">Pagar conta</button>
             <button class="template-chip" data-template="cobrar" type="button">Cobrar cliente</button>
@@ -110,22 +108,6 @@
             <button class="template-chip" data-template="racha" type="button">Rachar</button>
             <button class="template-chip" data-template="casa" type="button">Tarefa da casa</button>
             <button class="template-chip" data-template="estoque" type="button">Repor item</button>
-          </div>
-        </div>
-
-        <div class="two-col">
-          <div class="panel">
-            <div class="panel-head">
-              <h3>Esperando alguém</h3>
-              <span id="waitingCount" class="count-pill">0</span>
-            </div>
-            <div id="waitingList" class="mini-list"></div>
-          </div>
-          <div class="panel">
-            <div class="panel-head">
-              <h3>Movimento recente</h3>
-            </div>
-            <div id="activityList" class="mini-list"></div>
           </div>
         </div>
 
@@ -150,43 +132,36 @@
           </div>
           <div id="pendencyList" class="pendency-list"></div>
         </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Esperando alguém</h3>
+              <span id="waitingCount" class="count-pill">0</span>
+            </div>
+            <div id="waitingList" class="mini-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Movimento recente</h3>
+            </div>
+            <div id="activityList" class="mini-list"></div>
+          </div>
+        </div>
       </section>
 
       <section id="view-dinheiro" class="view" aria-labelledby="moneyHeading">
         <div class="view-head">
           <div>
-            <p class="eyebrow">A pagar, a receber, metas e investimentos</p>
-            <h2 id="moneyHeading">Finanças sem surpresa</h2>
-            <p class="muted">Valores vinculados às pendências, com o que já está comprometido.</p>
+            <h2 id="moneyHeading">Finanças</h2>
+            <p class="muted">Tire foto da compra e o lançamento entra sozinho.</p>
           </div>
-          <button id="newTransactionBtn" class="secondary-btn" type="button">+ Lançamento</button>
+          <div class="button-row">
+            <button id="newTransactionBtn" class="secondary-btn" type="button">+ Lançamento</button>
+            <button class="primary-btn open-receipt" type="button"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg><span>Escanear recibo</span></button>
+          </div>
         </div>
         <div id="moneyMetrics" class="metrics-grid"></div>
-        <div id="financeInsights" class="panel"></div>
-        <div class="two-col">
-          <div class="panel">
-            <div class="panel-head"><div><h3>Simulador de dívidas</h3><p class="muted">Compara avalanche (maior juros) e bola de neve (menor saldo).</p></div></div>
-            <div class="form-grid">
-              <label>Aporte extra/mês (R$)<input id="debtExtra" inputmode="decimal" placeholder="300,00" /></label>
-              <label>Estratégia<select id="debtStrategy"><option value="avalanche">Avalanche — maior juros</option><option value="snowball">Bola de neve — menor saldo</option></select></label>
-            </div>
-            <div class="button-row" style="margin-top:12px"><button id="simulateDebtBtn" class="primary-btn" type="button">Simular com minhas dívidas</button></div>
-            <div id="debtSimResult" class="sim-result muted">Cadastre dívidas no módulo abaixo e rode a simulação.</div>
-          </div>
-          <div class="panel">
-            <div class="panel-head"><div><h3>Onde guardar?</h3><p class="muted">CDB, Tesouro Selic, LCI/LCA e Tesouro IPCA+ já líquidos quando aplicável.</p></div></div>
-            <div class="form-grid">
-              <label>Valor (R$)<input id="invAmount" inputmode="decimal" value="10.000,00" /></label>
-              <label>Meses<input id="invMonths" type="number" min="1" value="12" /></label>
-              <label>CDI % a.a.<input id="invCdi" inputmode="decimal" value="10,50" /></label>
-              <label>Selic % a.a.<input id="invSelic" inputmode="decimal" value="10,50" /></label>
-              <label>IPCA % a.a.<input id="invIpca" inputmode="decimal" value="4,50" /></label>
-              <label>Spread IPCA+ % a.a.<input id="invSpread" inputmode="decimal" value="6,00" /></label>
-            </div>
-            <div class="button-row" style="margin-top:12px"><button id="simulateInvestmentBtn" class="primary-btn" type="button">Comparar produtos</button><button id="saveInvestmentBtn" class="secondary-btn" type="button">Salvar simulação</button></div>
-            <div id="invSimResult" class="sim-result muted">Informe valor e prazo. O IR regressivo e o limite do FGC entram no cálculo.</div>
-          </div>
-        </div>
         <div class="two-col">
           <div class="panel">
             <div class="panel-head"><h3>A pagar</h3></div>
@@ -197,35 +172,76 @@
             <div id="receivableList" class="mini-list"></div>
           </div>
         </div>
-        <div id="modules-financas"></div>
         <div class="panel">
-          <div class="panel-head"><h3>Lançamentos registrados</h3></div>
+          <div class="panel-head">
+            <h3>Lançamentos</h3>
+            <div class="button-row"><span id="transactionCount" class="count-pill">0</span><button id="showAllTransactionsBtn" class="ghost-btn" type="button" hidden>Ver todos</button></div>
+          </div>
           <div id="transactionList" class="transaction-list"></div>
         </div>
+        <div id="financeInsights" class="panel"></div>
+        <details class="panel collapsible" id="simulatorsDetails">
+          <summary class="collapsible-summary">
+            <span class="collapsible-text"><span class="collapsible-title">Simuladores</span><span class="muted">Dívidas e onde guardar seu dinheiro</span></span>
+            <svg class="collapsible-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="two-col simulators-grid">
+            <section class="simulator-block">
+              <div class="panel-head"><div><h3>Simulador de dívidas</h3><p class="muted">Compara avalanche (maior juros) e bola de neve (menor saldo).</p></div></div>
+              <div class="form-grid">
+                <label>Aporte extra/mês (R$)<input id="debtExtra" inputmode="decimal" placeholder="300,00" /></label>
+                <label>Estratégia<select id="debtStrategy"><option value="avalanche">Avalanche — maior juros</option><option value="snowball">Bola de neve — menor saldo</option></select></label>
+              </div>
+              <div class="button-row" style="margin-top:12px"><button id="simulateDebtBtn" class="primary-btn" type="button">Simular com minhas dívidas</button></div>
+              <div id="debtSimResult" class="sim-result muted">Cadastre dívidas em Cadastros abaixo e rode a simulação.</div>
+            </section>
+            <section class="simulator-block">
+              <div class="panel-head"><div><h3>Onde guardar?</h3><p class="muted">CDB, Tesouro Selic, LCI/LCA e Tesouro IPCA+ já líquidos quando aplicável.</p></div></div>
+              <div class="form-grid">
+                <label>Valor (R$)<input id="invAmount" inputmode="decimal" value="10.000,00" /></label>
+                <label>Meses<input id="invMonths" type="number" min="1" value="12" /></label>
+                <label>CDI % a.a.<input id="invCdi" inputmode="decimal" value="10,50" /></label>
+                <label>Selic % a.a.<input id="invSelic" inputmode="decimal" value="10,50" /></label>
+                <label>IPCA % a.a.<input id="invIpca" inputmode="decimal" value="4,50" /></label>
+                <label>Spread IPCA+ % a.a.<input id="invSpread" inputmode="decimal" value="6,00" /></label>
+              </div>
+              <div class="button-row" style="margin-top:12px"><button id="simulateInvestmentBtn" class="primary-btn" type="button">Comparar produtos</button><button id="saveInvestmentBtn" class="secondary-btn" type="button">Salvar simulação</button></div>
+              <div id="invSimResult" class="sim-result muted">Informe valor e prazo. O IR regressivo e o limite do FGC entram no cálculo.</div>
+            </section>
+          </div>
+        </details>
+        <p class="section-kicker">Cadastros</p>
+        <div id="modules-financas"></div>
       </section>
 
       <section id="view-casa" class="view" aria-labelledby="homeHeading">
         <div class="view-head">
           <div>
-            <p class="eyebrow">Casa, compras e manutenção</p>
-            <h2 id="homeHeading">A casa tocando sem virar carga de uma pessoa</h2>
-            <p class="muted">Responsável por área, lista de compras, despensa, manutenção, pet e contas essenciais.</p>
+            <h2 id="homeHeading">Casa</h2>
+            <p class="muted">Compras, manutenção, tarefas e pets da casa.</p>
           </div>
         </div>
         <div id="homeInsights" class="panel"></div>
+        <p class="section-kicker">Cadastros</p>
         <div id="modules-casa"></div>
       </section>
 
       <section id="view-negocio" class="view" aria-labelledby="businessHeading">
         <div class="view-head">
           <div>
-            <p class="eyebrow">Pequeno negócio</p>
-            <h2 id="businessHeading">Vender, cobrar, repor e entregar</h2>
-            <p class="muted">Clientes, pipeline, orçamentos, produtos, pedidos, estoque, equipe e margem.</p>
+            <h2 id="businessHeading">Negócio</h2>
+            <p class="muted">Clientes, estoque, pedidos e margem.</p>
           </div>
         </div>
         <div class="panel">
-          <div class="panel-head"><div><h3>Calculadora de preço</h3><p class="muted">Custo vira preço com impostos, taxa do canal e margem desejada.</p></div></div>
+          <div class="panel-head"><h3>Resumo</h3></div>
+          <div id="businessInsights"></div>
+        </div>
+        <details class="panel collapsible" id="pricingDetails">
+          <summary class="collapsible-summary">
+            <span class="collapsible-text"><span class="collapsible-title">Calculadora de preço</span><span class="muted">Custo vira preço com impostos, taxa do canal e margem.</span></span>
+            <svg class="collapsible-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
           <div class="form-grid">
             <label>Custo total (R$)<input id="priceCost" inputmode="decimal" placeholder="80,00" /></label>
             <label>Margem desejada %<input id="priceMargin" inputmode="decimal" placeholder="35" /></label>
@@ -234,29 +250,28 @@
           </div>
           <div class="button-row" style="margin-top:12px"><button id="simulatePricingBtn" class="primary-btn" type="button">Calcular preço sugerido</button></div>
           <div id="pricingResult" class="sim-result muted">Ex.: custo R$ 80, margem 35%, impostos 6% e canal 12% → preço que fecha a conta.</div>
-          <div id="businessInsights" style="margin-top:16px"></div>
-        </div>
+        </details>
+        <p class="section-kicker">Cadastros</p>
         <div id="modules-negocio"></div>
       </section>
 
       <section id="view-vida" class="view" aria-labelledby="lifeHeading">
         <div class="view-head">
           <div>
-            <p class="eyebrow">Estudos, treino, eventos e decisões</p>
-            <h2 id="lifeHeading">Vida organizada em ritmo real</h2>
-            <p class="muted">Replaneja quando o dia quebra, registra evolução e confirma quem vem.</p>
+            <h2 id="lifeHeading">Vida</h2>
+            <p class="muted">Estudos, treino, eventos e decisões.</p>
           </div>
         </div>
         <div id="lifeInsights" class="panel"></div>
+        <p class="section-kicker">Cadastros</p>
         <div id="modules-vida"></div>
       </section>
 
       <section id="view-compartilhados" class="view" aria-labelledby="sharedHeading">
         <div class="view-head">
           <div>
-            <p class="eyebrow">Casa, grupo ou negócio</p>
-            <h2 id="sharedHeading">Espaços compartilhados</h2>
-            <p class="muted">Cada espaço organiza pessoas, pendências, documentos e histórico.</p>
+            <h2 id="sharedHeading">Espaços</h2>
+            <p class="muted">Pessoas, documentos e histórico de cada espaço.</p>
           </div>
           <div class="button-row">
             <button id="seedBtn" class="secondary-btn" type="button">Dados de exemplo</button>
@@ -332,9 +347,8 @@
       <section id="view-documentos" class="view" aria-labelledby="docsHeading">
         <div class="view-head">
           <div>
-            <p class="eyebrow">Nada sumindo no WhatsApp</p>
-            <h2 id="docsHeading">Documentos e faltando</h2>
-            <p class="muted">Arquivos anexados às pendências e documentos que ainda precisam chegar.</p>
+            <h2 id="docsHeading">Documentos</h2>
+            <p class="muted">O que falta e o que já está guardado.</p>
           </div>
         </div>
         <div class="panel">
@@ -345,15 +359,15 @@
           <div class="panel-head"><h3>Arquivos guardados</h3></div>
           <div id="documentList" class="document-list"></div>
         </div>
+        <p class="section-kicker">Cadastros</p>
         <div id="modules-documentos"></div>
       </section>
 
       <section id="view-arquivo" class="view" aria-labelledby="archiveHeading">
         <div class="view-head">
           <div>
-            <p class="eyebrow">Histórico preservado</p>
-            <h2 id="archiveHeading">Concluídas e canceladas</h2>
-            <p class="muted">A prova do que foi feito, pago, enviado ou resolvido.</p>
+            <h2 id="archiveHeading">Arquivo</h2>
+            <p class="muted">Concluídas, canceladas e histórico.</p>
           </div>
         </div>
         <div id="archiveList" class="pendency-list"></div>
@@ -361,38 +375,28 @@
     </main>
 
     <nav class="mobile-nav" aria-label="Principal">
-      <button class="nav-btn active" data-view="hoje" type="button">Hoje</button>
-      <button class="nav-btn" data-view="dinheiro" type="button">Finanças</button>
-      <button class="nav-btn" data-view="casa" type="button">Casa</button>
-      <button class="nav-btn" data-view="negocio" type="button">Negócio</button>
-      <button class="nav-btn" data-view="vida" type="button">Vida</button>
-      <button class="nav-btn" data-view="compartilhados" type="button">Espaços</button>
-      <button class="nav-btn" data-view="documentos" type="button">Docs</button>
-      <button class="nav-btn" data-view="arquivo" type="button">Arquivo</button>
+      <button class="nav-btn active" data-view="hoje" type="button"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg><span>Hoje</span></button>
+      <button class="nav-btn" data-view="dinheiro" type="button"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v3"/><path d="M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Z"/><path d="M16 13.5h.01"/></svg><span>Finanças</span></button>
+      <button class="nav-btn" data-view="casa" type="button"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M2 21h20"/><path d="M8 7h2M8 11h2M8 15h2M12 7h2M12 11h2"/></svg><span>Casa</span></button>
+      <button class="nav-btn" data-view="documentos" type="button"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg><span>Docs</span></button>
+      <button id="moreNavBtn" class="nav-btn more-nav-btn" type="button"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><span>Mais</span></button>
     </nav>
-    <button id="captureFab" class="fab open-capture" type="button" aria-label="Nova pendência">+</button>
+    <div class="mobile-fabs">
+      <button id="receiptFab" class="fab-receipt open-receipt" type="button" aria-label="Escanear recibo"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg><span>Recibo</span></button>
+      <button id="captureFab" class="fab open-capture" type="button" aria-label="Nova pendência">+</button>
+    </div>
   </div>
 
   <dialog id="captureModal" class="modal">
     <form id="captureForm" class="modal-card form-stack" method="dialog">
       <div class="modal-head">
-        <div><p class="eyebrow">Captura rápida</p><h2>Nova pendência</h2></div>
+        <h2>Nova pendência</h2>
         <button class="icon-btn close-modal" data-close="captureModal" type="button" aria-label="Fechar">×</button>
       </div>
       <label>O que precisa acontecer?<input id="capTitle" required placeholder="Ex.: Pagar conta de luz" /></label>
       <div class="form-grid">
-        <label>Espaço<select id="capWorkspace"></select></label>
-        <label>Categoria<input id="capCategory" value="Geral" /></label>
-        <label>Responsável<select id="capResponsible"></select></label>
-        <label>Esperando quem?<input id="capWaitingFor" placeholder="Cliente, familiar, contador..." /></label>
-        <label>WhatsApp da pessoa<input id="capWaitingPhone" inputmode="tel" placeholder="Opcional: 11999999999" /></label>
         <label>Vence em<input id="capDue" type="date" /></label>
-        <label>Repete<select id="capRecurrence">
-          <option value="nenhuma">Não repete</option>
-          <option value="diaria">Todo dia</option>
-          <option value="semanal">Toda semana</option>
-          <option value="mensal">Todo mês</option>
-        </select></label>
+        <label>Responsável<select id="capResponsible"></select></label>
         <label>Tipo financeiro<select id="capDirection">
           <option value="nenhum">Sem valor</option>
           <option value="pagar">A pagar</option>
@@ -409,11 +413,28 @@
         </label>
         <p class="muted">A soma das partes precisa fechar com o valor total.</p>
       </div>
-      <label>Checklist — um item por linha. Prefixe DOC: para documento obrigatório.
-        <textarea id="capChecklist" rows="3" placeholder="DOC: Comprovante de endereço&#10;Guardar comprovante"></textarea>
-      </label>
-      <label>Observações<textarea id="capNotes" rows="3" placeholder="Complemento rápido, combinado ou referência..."></textarea></label>
-      <label>Anexo (foto/PDF até 4 MB)<input id="capFile" type="file" accept="image/*,.pdf" /></label>
+      <details class="more-fields">
+        <summary>Mais detalhes</summary>
+        <div class="form-stack more-fields-body">
+          <div class="form-grid">
+            <label>Espaço<select id="capWorkspace"></select></label>
+            <label>Categoria<input id="capCategory" value="Geral" /></label>
+            <label>Esperando quem?<input id="capWaitingFor" placeholder="Cliente, familiar, contador..." /></label>
+            <label>WhatsApp da pessoa<input id="capWaitingPhone" inputmode="tel" placeholder="Opcional: 11999999999" /></label>
+            <label>Repete<select id="capRecurrence">
+              <option value="nenhuma">Não repete</option>
+              <option value="diaria">Todo dia</option>
+              <option value="semanal">Toda semana</option>
+              <option value="mensal">Todo mês</option>
+            </select></label>
+          </div>
+          <label>Checklist — um item por linha. Prefixe DOC: para documento obrigatório.
+            <textarea id="capChecklist" rows="3" placeholder="DOC: Comprovante de endereço&#10;Guardar comprovante"></textarea>
+          </label>
+          <label>Observações<textarea id="capNotes" rows="3" placeholder="Complemento rápido, combinado ou referência..."></textarea></label>
+          <label>Anexo (foto/PDF até 4 MB)<input id="capFile" type="file" accept="image/*,.pdf" /></label>
+        </div>
+      </details>
       <p id="captureError" class="error-text" role="alert"></p>
       <div class="modal-actions">
         <button class="ghost-btn close-modal" data-close="captureModal" type="button">Cancelar</button>
@@ -448,7 +469,7 @@
   <dialog id="transactionModal" class="modal">
     <form id="transactionForm" class="modal-card form-stack" method="dialog">
       <div class="modal-head">
-        <div><p class="eyebrow">Dinheiro</p><h2>Registrar lançamento</h2></div>
+        <h2>Novo lançamento</h2>
         <button class="icon-btn close-modal" data-close="transactionModal" type="button" aria-label="Fechar">×</button>
       </div>
       <label>Pendência (opcional)<select id="txPendency"></select></label>
@@ -502,6 +523,100 @@
       </div>
       <label style="display:grid;gap:7px;margin-top:16px;font-weight:750">O que você procura?<input id="globalSearchInput" placeholder="Conta de luz, cliente, produto, meta..." /></label>
       <div id="searchResults" class="mini-list" style="margin-top:16px"></div>
+    </div>
+  </dialog>
+
+  <dialog id="moreModal" class="modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Mais</h2>
+        <button class="icon-btn close-modal" data-close="moreModal" type="button" aria-label="Fechar">×</button>
+      </div>
+      <nav class="more-menu" aria-label="Mais opções">
+        <button class="nav-btn" data-view="negocio" type="button"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg><span>Negócio</span></button>
+        <button class="nav-btn" data-view="vida" type="button"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.3 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3.4 1-4.5 2.5C10.9 4 9.3 3 7.5 3A5.5 5.5 0 0 0 2 8.5c0 2.2 1.5 4 3 5.5l7 7Z"/></svg><span>Vida</span></button>
+        <button class="nav-btn" data-view="arquivo" type="button"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/></svg><span>Arquivo</span></button>
+        <button class="nav-btn" data-view="compartilhados" type="button"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Espaços</span></button>
+      </nav>
+      <button id="mobileLogoutBtn" class="ghost-btn" type="button">Sair</button>
+    </div>
+  </dialog>
+
+  <dialog id="receiptModal" class="modal wide">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Escanear recibo</h2>
+        <button class="icon-btn close-modal" data-close="receiptModal" type="button" aria-label="Fechar">×</button>
+      </div>
+
+      <section id="receiptStepChoose" class="receipt-choose">
+        <div id="receiptDropzone" class="receipt-dropzone" tabindex="0">
+          <svg class="receipt-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
+          <h3>Tire uma foto do recibo</h3>
+          <p class="muted">Cupom fiscal, NFC-e, NF-e ou comprovante. Você confere tudo antes de salvar.</p>
+          <p class="muted">Também funciona arrastar o arquivo ou colar com Ctrl+V.</p>
+        </div>
+        <input id="receiptCameraInput" type="file" accept="image/*" capture="environment" hidden />
+        <input id="receiptFileInput" type="file" accept="image/*,application/pdf" hidden />
+        <div class="button-row receipt-choose-actions">
+          <label class="primary-btn file-label" for="receiptCameraInput">Tirar foto</label>
+          <label class="secondary-btn file-label" for="receiptFileInput">Escolher arquivo</label>
+        </div>
+        <p id="receiptChooseError" class="error-text" role="alert"></p>
+      </section>
+
+      <section id="receiptStepLoading" class="receipt-loading" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <h3>Lendo o recibo…</h3>
+        <p class="muted">Extraindo estabelecimento, itens, data e valor.</p>
+      </section>
+
+      <section id="receiptStepReview" hidden>
+        <div id="receiptInsights" class="receipt-insights"></div>
+        <div class="receipt-review-grid">
+          <div class="receipt-preview-col">
+            <div id="receiptPreview" class="receipt-preview"></div>
+            <button id="receiptChangeBtn" class="secondary-btn" type="button">Trocar foto</button>
+          </div>
+          <form id="receiptReviewForm" class="form-stack receipt-form">
+            <label>Estabelecimento *<input id="receiptMerchant" required placeholder="Nome na nota" /></label>
+            <div class="form-grid">
+              <label>Valor total *<input id="receiptAmount" inputmode="decimal" required placeholder="0,00" /></label>
+              <label>Data *<input id="receiptDate" type="date" required /></label>
+              <label>Categoria<input id="receiptCategory" list="receiptCategoryList" placeholder="Mercado" /></label>
+              <label>Forma de pagamento<select id="receiptMethod">
+                <option value="">Escolher...</option>
+                <option>Pix</option><option>Cartão</option><option>Cartão de crédito</option><option>Cartão de débito</option><option>Dinheiro</option><option>Boleto</option><option>Transferência</option><option>Vale-refeição</option>
+              </select></label>
+              <label>Conta/carteira<select id="receiptAccount"><option value="">Sem conta vinculada</option></select></label>
+              <label>Pago por<input id="receiptPaidBy" /></label>
+            </div>
+            <datalist id="receiptCategoryList"></datalist>
+            <details id="receiptItemsDetails" class="more-fields">
+              <summary><span id="receiptItemsCount">0 itens lidos</span></summary>
+              <div class="receipt-items-table-wrap">
+                <table class="receipt-items-table">
+                  <thead><tr><th>Item</th><th>Qtd.</th><th>Valor</th></tr></thead>
+                  <tbody id="receiptItemsBody"></tbody>
+                </table>
+              </div>
+            </details>
+            <details id="receiptLinkDetails" class="more-fields">
+              <summary>Vincular a uma pendência</summary>
+              <div class="form-stack" style="margin-top:10px">
+                <div id="receiptPendencyOptions" class="receipt-pendency-options"></div>
+                <label class="check-line"><input id="receiptCompletePendency" type="checkbox" checked /> Marcar como concluída</label>
+              </div>
+            </details>
+            <label>Observações<textarea id="receiptNotes" rows="3" placeholder="Observações da compra..."></textarea></label>
+            <p id="receiptError" class="error-text" role="alert"></p>
+            <div class="modal-actions">
+              <button class="ghost-btn close-modal" data-close="receiptModal" type="button">Cancelar</button>
+              <button id="receiptSaveBtn" class="primary-btn" type="submit">Salvar lançamento</button>
+            </div>
+          </form>
+        </div>
+      </section>
     </div>
   </dialog>
 

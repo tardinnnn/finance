@@ -37,6 +37,7 @@ server.js          API HTTP + estáticos (somente stdlib do Node)
 lib/store.js       SQLite (WAL): users, sessions, workspaces, pendencies,
                    transactions, activities, records, notifications
 lib/domain.js      regras puras: recorrência, rateio, dashboards, simuladores
+lib/receipts.js    leitura de recibo por IA (Anthropic), normalização e análise
 public/app.js      PWA: telas, módulos genéricos, simuladores, offline
 public/index.html / styles.css
 tests/             domínio + API ponta a ponta (servidor temporário)
@@ -113,6 +114,40 @@ workspace/status/data e escrita transacional. Valores monetários são sempre
 - Documentos faltando (checklist de pendências) e arquivos anexados.
 - Registro de documentos com titular, categoria, validade, localização e arquivo.
 
+## Recibo por foto
+
+Em **Escanear recibo** (barra lateral, Hoje, Finanças ou botão flutuante no
+celular), o usuário tira/envia a foto do cupom, NFC-e, NF-e, recibo ou fatura —
+ou arrasta/cola o arquivo. No navegador, fotos são reduzidas (máx. 2000px,
+JPEG) antes do envio; PDF vai direto (até 5 MB).
+
+**Com `ANTHROPIC_API_KEY` configurada**, o servidor chama a Anthropic
+(modelo em `RECEIPT_AI_MODEL`, padrão `claude-sonnet-5-5`) com uso obrigatório
+da ferramenta `registrar_recibo` e devolve estabelecimento, CNPJ, data, total,
+desconto, forma de pagamento, chave de acesso, categoria e até 40 itens.
+A tela de conferência mostra a foto, esses dados editáveis, a tabela de itens,
+análises automáticas (duplicado pela chave ou valor+data+loja, soma dos itens
+que não fecha, impacto no orçamento da categoria, média do estabelecimento e
+parcelamento) e permite vincular a uma pendência a pagar já marcando-a como
+concluída. Ao salvar, cria o lançamento com a foto anexada; o recibo aparece
+em **Documentos** e no link “ver recibo” do lançamento.
+
+**Sem chave** (ou se a leitura falhar), o scan devolve `aiConfigured:false`:
+a conferência abre em branco com aviso, você preenche manualmente e a foto é
+salva do mesmo jeito. Nada é inventado pelo sistema.
+
+Configuração: crie um arquivo `.env` na raiz a partir de `.env.example`
+(o servidor lê o `.env` sem dependências e não sobrescreve variáveis já
+existentes no ambiente):
+
+```text
+ANTHROPIC_API_KEY=sk-ant-...
+RECEIPT_AI_MODEL=claude-sonnet-5-5
+```
+
+Rotas novas: `GET /api/receipts/status`, `POST /api/receipts/scan`,
+`POST /api/receipts`, `GET /api/transactions/:id/receipt`.
+
 ## API principal
 
 Auth/workspaces/pendências/transações como no MVP, acrescido de:
@@ -126,6 +161,8 @@ Auth/workspaces/pendências/transações como no MVP, acrescido de:
 - `GET /api/notifications`, `POST /api/notifications/generate`,
   `POST /api/notifications/read-all`, `PATCH /api/notifications/:id/read`
 - `GET /api/search`, `POST /api/import-records`, `GET /api/export-records`
+- `GET /api/receipts/status`, `POST /api/receipts/scan`, `POST /api/receipts`,
+  `GET /api/transactions/:id/receipt`
 
 ## Limites honestos
 
@@ -134,8 +171,8 @@ Auth/workspaces/pendências/transações como no MVP, acrescido de:
 - Notificações são internas ao app (tela Hoje + central de avisos). Push, e-mail
   e envio automático de WhatsApp exigem provedor/fila externa e não estão ligados;
   o WhatsApp funciona por link com mensagem pronta.
-- Sem Open Finance/banco conectado, OCR ou transcrição de áudio: lançamentos e
-  anexos são manuais (foto/PDF até 4 MB).
+- Sem Open Finance/banco conectado ou transcrição de áudio. A leitura de recibo
+  por IA é opcional (sem chave, o fluxo é manual com a foto salva).
 - Registros de módulo guardam payload JSON validado por tipo no servidor; itens
   compostos (orçamento, pedido) usam linhas de texto estruturadas
   (`descrição | qtd | preço`) em vez de editor visual de grade.
@@ -145,6 +182,6 @@ Auth/workspaces/pendências/transações como no MVP, acrescido de:
 ## Próximas evoluções naturais
 
 1. Fila de jobs para push/e-mail/WhatsApp oficial (resumo diário e escalonamento).
-2. OCR de boleto/nota com confirmação; importação de planilha com mapeamento visual.
+2. OCR local de boleto/nota com confirmação; importação de planilha com mapeamento visual.
 3. Open Finance (leitura) para importar lançamentos e detectar assinaturas/bets real.
 4. Editor visual de itens em orçamentos/pedidos e relatórios PDF para compartilhar.

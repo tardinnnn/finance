@@ -23,9 +23,28 @@ import {
   todayISO,
   validateSplit,
 } from './lib/domain.js';
+import { analyzeReceipt, extractReceipt, receiptAiConfigured } from './lib/receipts.js';
 import { Store } from './lib/store.js';
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
+
+function loadDotEnv(filePath) {
+  if (!fs.existsSync(filePath)) return;
+  const lines = fs.readFileSync(filePath, 'utf8').split(/\r?\n/);
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const eq = trimmed.indexOf('=');
+    if (eq <= 0) continue;
+    const key = trimmed.slice(0, eq).trim();
+    let value = trimmed.slice(eq + 1).trim();
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+      value = value.slice(1, -1);
+    }
+    if (key && !(key in process.env)) process.env[key] = value;
+  }
+}
+loadDotEnv(path.join(rootDir, '.env'));
 const publicDir = path.join(rootDir, 'public');
 const configuredDataFile = process.env.DATABASE_FILE || process.env.DATA_FILE || '';
 const resolveDataPath = (value) => path.isAbsolute(value) ? value : path.resolve(rootDir, value);
@@ -414,6 +433,18 @@ function patchPendency(pendency, workspace, user, body) {
     details: pendency.title,
   });
   return null;
+}
+
+function publicTransaction(tx) {
+  if (!tx) return tx;
+  const { receipt, ...rest } = tx;
+  const publicReceipt = receipt ? { ...receipt } : undefined;
+  if (publicReceipt) delete publicReceipt.dataUrl;
+  return {
+    ...rest,
+    ...(publicReceipt ? { receipt: publicReceipt } : {}),
+    hasReceipt: Boolean(receipt?.dataUrl || receipt?.name || receipt?.merchant || receipt?.fileName),
+  };
 }
 
 function makeTransaction(workspace, user, pendency, body) {
@@ -1054,7 +1085,7 @@ async function handleApi(req, res, url) {
         let next = null;
         if (body.completePendency && isActiveStatus(pendency.status)) next = completePendency(pendency, user);
         store.save();
-        return sendJson(res, 201, { transaction, pendency: publicPendency(pendency), next: next ? publicPendency(next) : null });
+        return sendJson(res, 201, { transaction: publicTransaction(transaction), pendency: publicPendency(pendency), next: next ? publicPendency(next) : null });
       }
       if (method === 'POST' && action === 'splits') {
         const body = await readJson(req);
@@ -1128,7 +1159,7 @@ async function handleApi(req, res, url) {
     if (method === 'GET' && pathname === '/api/transactions') {
       if (!workspaceId) fail(400, 'Informe workspaceId.');
       getWorkspace(workspaceId, user);
-      return sendJson(res, 200, { transactions: store.db.transactions.filter((item) => item.workspaceId === workspaceId) });
+      return sendJson(res, 200, { transactions: store.db.transactions.filter((item) => item.workspaceId === workspaceId).map(publicTransaction) });
     }
     if (method === 'POST' && pathname === '/api/transactions') {
       const body = await readJson(req);
@@ -1136,7 +1167,26 @@ async function handleApi(req, res, url) {
       const pendency = body.pendencyId ? store.db.pendencies.find((item) => item.id === body.pendencyId) : null;
       const transaction = makeTransaction(workspace, user, pendency, body);
       store.save();
-      return sendJson(res, 201, { transaction });
+      return sendJson(res, 201, { transaction: publicTransaction(transaction) });
+    }
+    const receiptFileMatch = pathname.match(/^\/api\/transactions\/([^/]+)\/receipt$/);
+    if (method === 'GET' && receiptFileMatch) {
+      const transaction = store.db.transactions.find((item) => item.id === receiptFileMatch[1]);
+      if (!transaction) fail(404, 'Lançamento não encontrado.');
+      getWorkspace(transaction.workspaceId, user);
+      const dataUrl = String(transaction.receipt?.dataUrl || '');
+      const match = dataUrl.match(/^data:([^;,]+)?(;base64)?,(.*)$/s);
+      if (!match) fail(404, 'Recibo não encontrado para este lançamento.');
+      const payload = match[2] ? Buffer.from(match[3], 'base64') : Buffer.from(decodeURIComponent(match[3]));
+      const contentType = transaction.receipt?.type || match[1] || 'application/octet-stream';
+      const fileName = String(transaction.receipt?.name || transaction.receipt?.fileName || 'recibo').replaceAll('"', '');
+      res.writeHead(200, {
+        'content-type': contentType,
+        'content-length': payload.length,
+        'content-disposition': `inline; filename="${fileName}"`,
+        'cache-control': 'private, no-store',
+      });
+      return res.end(payload);
     }
     const txMatch = pathname.match(/^\/api\/transactions\/([^/]+)$/);
     if (method === 'PATCH' && txMatch) {
@@ -1148,12 +1198,96 @@ async function handleApi(req, res, url) {
       if ('amountCents' in body) transaction.amountCents = cleanMoney(body.amountCents);
       if ('kind' in body && ['pagamento', 'recebimento'].includes(body.kind)) transaction.kind = body.kind;
       if ('method' in body) transaction.method = cleanText(body.method, 80);
+      if ('category' in body) transaction.category = cleanText(body.category, 120);
       if ('date' in body) transaction.date = dateOnly(body.date) || transaction.date;
       if ('notes' in body) transaction.notes = cleanText(body.notes, 500);
       logActivity({ workspaceId: transaction.workspaceId, pendencyId: transaction.pendencyId, user, action: 'lancamento_atualizado', details: transaction.title });
       store.save();
-      return sendJson(res, 200, { transaction });
+      return sendJson(res, 200, { transaction: publicTransaction(transaction) });
     }
+  }
+
+  if (method === 'GET' && pathname === '/api/receipts/status') {
+    return sendJson(res, 200, { aiConfigured: receiptAiConfigured(process.env) });
+  }
+
+  if (method === 'POST' && pathname === '/api/receipts/scan') {
+    const body = await readJson(req);
+    const { workspace } = getWorkspace(body.workspaceId || url.searchParams.get('workspaceId') || '', user, { writable: true });
+    const dataUrl = String(body.dataUrl || '');
+    if (!dataUrl) fail(400, 'Envie a foto ou o PDF do recibo.');
+    if (dataUrl.length > 7 * 1024 * 1024) fail(413, 'Arquivo grande demais para leitura. Use até 5 MB.');
+    if (!receiptAiConfigured(process.env)) {
+      return sendJson(res, 200, { aiConfigured: false, extraction: null, insights: [] });
+    }
+    let extraction;
+    try {
+      extraction = await extractReceipt({ dataUrl, today: body.today || todayISO(), env: process.env });
+    } catch (error) {
+      fail(502, error.message || 'Não foi possível ler o recibo.');
+    }
+    const transactions = store.db.transactions.filter((item) => item.workspaceId === workspace.id);
+    const budgets = (store.db.records || []).filter((item) => item.workspaceId === workspace.id && item.kind === 'budget');
+    const insights = analyzeReceipt(extraction, { transactions, budgets, today: body.today || todayISO() });
+    return sendJson(res, 200, { aiConfigured: true, extraction, insights });
+  }
+
+  if (method === 'POST' && pathname === '/api/receipts') {
+    const body = await readJson(req);
+    const workspaceId = body.workspaceId || url.searchParams.get('workspaceId') || '';
+    const { workspace } = getWorkspace(workspaceId, user, { writable: true });
+    const merchant = cleanText(body.merchant || body.title, 220);
+    if (!merchant) fail(400, 'Informe o estabelecimento.');
+    const amountCents = cleanMoney(body.amountCents);
+    if (!amountCents) fail(400, 'Informe o valor total.');
+    const dataUrl = String(body.dataUrl || '');
+    if (dataUrl && dataUrl.length > 8 * 1024 * 1024) fail(413, 'Foto/PDF grande demais. Use até 5 MB.');
+    let pendency = null;
+    if (body.pendencyId) {
+      pendency = store.db.pendencies.find((item) => item.id === body.pendencyId && item.workspaceId === workspace.id) || null;
+      if (!pendency) fail(404, 'Pendência vinculada não encontrada.');
+    }
+    const mediaType = String(body.fileType || (dataUrl.match(/^data:([^;,]+)/)?.[1] || '')).trim();
+    const items = (Array.isArray(body.items) ? body.items : [])
+      .map((item) => ({
+        name: cleanText(item?.name, 200),
+        quantity: Number(item?.quantity) > 0 ? Number(item.quantity) : 1,
+        unitCents: cleanMoney(item?.unitCents),
+        totalCents: cleanMoney(item?.totalCents),
+      }))
+      .filter((item) => item.name)
+      .slice(0, 60);
+    const transaction = makeTransaction(workspace, user, pendency, {
+      title: merchant,
+      kind: 'pagamento',
+      amountCents,
+      date: dateOnly(body.date) || todayISO(),
+      category: cleanText(body.category, 120),
+      method: cleanText(body.method, 80) || 'Pix',
+      accountId: cleanText(body.accountId, 120),
+      paidByName: cleanText(body.paidByName, 120),
+      notes: cleanText(body.notes, 500),
+      pendencyId: pendency?.id || '',
+    });
+    transaction.receipt = {
+      name: cleanText(body.fileName || 'Recibo', 220) || 'Recibo',
+      type: mediaType || 'application/octet-stream',
+      merchant,
+      cnpj: String(body.cnpj || '').replace(/\D/g, ''),
+      accessKey: (() => { const digits = String(body.accessKey || '').replace(/\D/g, ''); return digits.length === 44 ? digits : ''; })(),
+      documentType: cleanText(body.documentType, 80) || 'outro',
+      installments: Math.max(1, Math.trunc(Number(body.installments) || 1)),
+      items,
+      readByAi: Boolean(body.readByAi),
+      dataUrl,
+      createdAt: store.now(),
+    };
+    let next = null;
+    if (pendency && body.completePendency && isActiveStatus(pendency.status)) {
+      next = completePendency(pendency, user);
+    }
+    store.save();
+    return sendJson(res, 201, { transaction: publicTransaction(transaction), next: next ? publicPendency(next) : null });
   }
 
   if (method === 'GET' && pathname === '/api/summary') {
@@ -1181,6 +1315,22 @@ async function handleApi(req, res, url) {
           missing.push({ pendencyId: pendency.id, pendencyTitle: pendency.title, dueAt: pendency.dueAt, waitingFor: pendency.waitingFor, item });
         }
       }
+    }
+    for (const tx of store.db.transactions.filter((item) => item.workspaceId === workspaceId && item.receipt?.dataUrl)) {
+      documents.push({
+        pendencyId: tx.pendencyId || '',
+        transactionId: tx.id,
+        pendencyTitle: `Recibo · ${tx.title} · ${formatLooseMoney(tx.amountCents)}`,
+        dueAt: tx.date,
+        status: 'concluida',
+        attachment: {
+          id: tx.id,
+          name: tx.receipt.name || tx.receipt.fileName || 'Recibo',
+          uploadedBy: tx.paidByName || '',
+          type: tx.receipt.type || '',
+        },
+        href: `/api/transactions/${tx.id}/receipt`,
+      });
     }
     return sendJson(res, 200, { documents, missing });
   }
@@ -1216,7 +1366,7 @@ async function handleApi(req, res, url) {
     return sendJson(res, 200, {
       workspace,
       pendencies: pendencies.map(publicPendency),
-      transactions,
+      transactions: transactions.map(publicTransaction),
       records: (store.db.records || []).filter((item) => item.workspaceId === workspaceId),
       notifications: (store.db.notifications || []).filter((item) => item.workspaceId === workspaceId && item.userId === user.id),
       exportedAt: store.now(),
@@ -1547,7 +1697,8 @@ async function handleApi(req, res, url) {
       }
     }
     for (const item of store.db.transactions.filter((entry) => entry.workspaceId === workspaceId)) {
-      if (`${item.title} ${item.category} ${item.method}`.toLowerCase().includes(query)) {
+      const receiptText = `${item.receipt?.merchant || ''} ${(item.receipt?.items || []).map((receiptItem) => receiptItem.name || '').join(' ')}`;
+      if (`${item.title} ${item.category} ${item.method} ${receiptText}`.toLowerCase().includes(query)) {
         results.push({ type: 'transaction', id: item.id, title: item.title, subtitle: `${item.date || ''} · ${formatLooseMoney(item.amountCents)}` });
       }
     }

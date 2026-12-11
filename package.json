@@ -7,6 +7,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
+    "backup": "node scripts/backup.mjs",
     "test": "node --test"
   },
   "engines": {
